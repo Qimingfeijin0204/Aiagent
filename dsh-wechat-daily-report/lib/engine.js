@@ -44,7 +44,7 @@ export const DEFAULT_GROUPS = [
 ]
 
 /** 日志/告警里展示的候选模板（相对 engineDir）；存在即作为默认模板。 */
-export const DEFAULT_TEMPLATE_RELATIVE = path.join('examples', '生产管控日报.template.docx')
+export const DEFAULT_TEMPLATE_RELATIVE = path.join('examples', '生产管控日报.template.doc')
 
 const MAX_STDOUT_BYTES = 16 * 1024 * 1024
 const MAX_STDERR_BYTES = 2 * 1024 * 1024

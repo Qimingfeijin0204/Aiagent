@@ -6,7 +6,7 @@
  *  2. 用 ctx.llm 把群消息提炼成 content JSON，再渲染 Word（generate）；
  *  3. 注册 Agent 工具：wechat_report_env / groups / collect / build / generate；
  *  4. 给左侧栏「微信日报」面板提供 POST /wechat-daily-report/api/* 入口（面板与工具共用同一套实现）；
- *  5. 接收面板上传的 .docx 日报模板并落到引擎目录 templates/；
+ *  5. 接收面板上传的 .doc / .docx 日报模板并落到引擎目录 templates/；
  *  6. 可选的每日定时生成（config.schedule）。
  */
 import path from 'node:path'
@@ -134,7 +134,7 @@ export function apply(ctx, rawConfig = {}) {
       return saveConfig(ctx, params)
     },
 
-    /** 接收面板上传的 .docx 模板（base64），保存到引擎目录 templates/ 并返回路径。 */
+    /** 接收面板上传的 .doc / .docx 模板（base64），保存到引擎目录 templates/ 并返回路径。 */
     async saveTemplate(params = {}) {
       const name = safeTemplateName(params.name)
       const encoded = typeof params.dataBase64 === 'string' ? params.dataBase64 : ''
@@ -144,7 +144,9 @@ export function apply(ctx, rawConfig = {}) {
       if (buffer.length > MAX_TEMPLATE_BYTES) {
         throw new Error(`模板文件超过 ${Math.floor(MAX_TEMPLATE_BYTES / 1024 / 1024)}MB 上限。`)
       }
-      if (buffer[0] !== 0x50 || buffer[1] !== 0x4b) throw new Error('模板不是有效的 .docx 文件（缺少 ZIP 头）。')
+      const isDocx = buffer[0] === 0x50 && buffer[1] === 0x4b
+      const isDoc = buffer[0] === 0xd0 && buffer[1] === 0xcf && buffer[2] === 0x11 && buffer[3] === 0xe0
+      if (!isDocx && !isDoc) throw new Error('模板不是有效的 Word 文件（.doc / .docx 文件头都不匹配）。')
       const directory = path.join(config.engineDir, 'templates')
       await mkdir(directory, { recursive: true })
       const target = path.join(directory, name)
@@ -240,15 +242,15 @@ export function apply(ctx, rawConfig = {}) {
     }),
     defineTool({
       name: 'wechat_report_build',
-      description: '用已有的 content JSON 和 .docx 模板渲染日报 Word（调用引擎 build/gov-build）。'
+      description: '用已有的 content JSON 和 .doc / .docx 模板渲染日报（调用引擎 build/gov-build），默认输出 .doc。'
         + '不采集消息、不调用大模型，适合已经准备好内容 JSON 的场景；一键流程请用 wechat_report_generate。',
       parameters: {
         type: 'object',
         properties: {
           date: dateParameter(),
           content: { type: 'string', description: 'content JSON 文件路径（generate 会生成 content-<date>.json）。' },
-          template: { type: 'string', description: '可选：.docx 模板路径；省略时用插件配置里的模板。' },
-          output: { type: 'string', description: '可选：输出 .docx 路径；省略时用引擎默认规则。' },
+          template: { type: 'string', description: '可选：.doc / .docx 模板路径；省略时用插件配置里的模板。' },
+          output: { type: 'string', description: '可选：输出 .doc / .docx 路径；省略时用引擎默认规则。' },
         },
         required: ['content'],
         additionalProperties: false,
@@ -268,8 +270,8 @@ export function apply(ctx, rawConfig = {}) {
             items: { type: 'string' },
             description: '要采集的微信群名称。省略时用插件配置里的群列表。',
           },
-          template: { type: 'string', description: '可选：.docx 模板路径；省略时用插件配置里的模板。' },
-          output: { type: 'string', description: '可选：输出 .docx 路径。' },
+          template: { type: 'string', description: '可选：.doc / .docx 模板路径；省略时用插件配置里的模板。' },
+          output: { type: 'string', description: '可选：输出 .doc / .docx 路径。' },
           referenceSource: {
             type: 'string',
             enum: ['auto', 'recent', 'example'],
@@ -338,13 +340,13 @@ function pluginInfo() {
   return { name: 'dsh-wechat-daily-report', version: '0.4.0', code_revision: CODE_REVISION }
 }
 
-/** 只保留文件名，去掉路径分隔符与 .docx 之外的危险字符。 */
+/** 只保留文件名，去掉路径分隔符与 .doc / .docx 之外的危险字符。 */
 function safeTemplateName(value) {
   const raw = typeof value === 'string' ? value.trim() : ''
   const base = raw.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '')
-  const name = base === '' ? 'template.docx' : base
-  if (!/\.docx$/i.test(name)) throw new Error('模板文件必须是 .docx。')
-  return name.length > 120 ? `${name.slice(0, 108)}.docx` : name
+  const name = base === '' ? 'template.doc' : base
+  if (!/\.docx?$/i.test(name)) throw new Error('模板文件必须是 .doc 或 .docx。')
+  return name.length > 120 ? `${name.slice(0, 108)}.doc` : name
 }
 
 /**

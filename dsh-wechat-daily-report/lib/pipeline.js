@@ -186,12 +186,17 @@ export async function buildReport(ctx, config, params, options = {}) {
   if (!existsSync(resolvedContent)) throw new Error(`content JSON 不存在：${resolvedContent}`)
   const templatePath = textOf(params?.template) || resolveTemplatePath(config)
   if (templatePath === '') {
-    throw new Error('还没有设置日报模板：请在插件面板「模板路径」填写 .docx 模板（或写入 config.templatePath）。'
-      + `默认会查找 ${config.engineDir}\\examples\\生产管控日报.template.docx。`)
+    throw new Error('还没有设置日报模板：请在插件面板「模板路径」填写 .doc / .docx 模板（或写入 config.templatePath）。'
+      + `默认会查找 ${config.engineDir}\\examples\\生产管控日报.template.doc。`)
   }
+  if (!/\.docx?$/i.test(templatePath)) {
+    throw new Error(`日报模板必须是 .doc 或 .docx 文件：${templatePath}。请在面板「上传模板」选择 .doc / .docx。`)
+  }
+  let outputPathArg = textOf(params?.output)
+  if (outputPathArg !== '' && !/\.docx?$/i.test(outputPathArg)) outputPathArg = `${outputPathArg}.doc`
   const args = [config.commands.build, '--date', date, '--content', resolvedContent, '--template', templatePath]
   if (config.buildMode !== '') args.push('--mode', config.buildMode)
-  if (textOf(params?.output) !== '') args.push('--output', params.output)
+  if (outputPathArg !== '') args.push('--output', outputPathArg)
   const result = await runEngine(ctx, config, args, options)
   const json = result.json ?? {}
   // 引擎的 gov-build 把 section_coverage / stats 放在 result 里（顶层是 ok/command/mode/output/...）
@@ -547,7 +552,7 @@ async function newestDocx(directory, sinceMs) {
   }
   let best
   for (const name of await readdir(directory)) {
-    if (!name.toLowerCase().endsWith('.docx')) continue
+    if (!/\.docx?$/i.test(name)) continue
     const candidate = path.join(directory, name)
     try {
       const info = await stat(candidate)

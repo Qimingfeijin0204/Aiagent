@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """《生产管控日报》Word 渲染器（国网黑龙江版式）。
 
-content JSON → 模板 docx（占位符版）→ 输出 docx。
+content JSON → 模板（.doc 或 .docx）→ 输出（.doc 或 .docx）。
 
-模板：``examples/生产管控日报.template.docx``（由用户真实 .doc 转换清理而来，
-保留原版式：标题红字/红头线、两个 Word 节（纵向 4 页 + 横向明细表）、
-统计表合并表头、明细表 11 列、页眉页脚页码等）。
+模板：``examples/生产管控日报.template.doc``（由用户真实 .doc 保留下来，
+需要时自动转换成 .docx 再填充；也兼容 .docx 模板）。输出默认 .doc，
+传入 .docx 路径时输出 .docx。
 
 占位符与 content schema 见 ``docs/gov-template-format.md``。
 
@@ -13,16 +13,22 @@ content JSON → 模板 docx（占位符版）→ 输出 docx。
 """
 from __future__ import annotations
 
+import atexit
 import copy
 import datetime as _dt
 import json
 import logging
+import os
 import re
+import tempfile
+import uuid
 from pathlib import Path
 
 from docx import Document
 from docx.oxml.ns import qn
 from lxml import etree
+
+from wdr.report.doc_convert import DocConvertError, convert_document
 
 log = logging.getLogger("wdr.report.gov_report")
 
@@ -648,6 +654,25 @@ def _replace_inline_tokens(doc, scalar_map: dict, warnings) -> None:
 # --------------------------------------------------------------------------- #
 # 主入口
 # --------------------------------------------------------------------------- #
+def _defer_delete(path: Path) -> None:
+    """进程退出时删除临时文件（引擎进程渲染完即退出）。"""
+    atexit.register(lambda p=path: p.unlink(missing_ok=True))
+
+
+def _temp_docx_path() -> Path:
+    """在可写的临时目录里取一个 .docx 路径（TEMP 不可写时退回 <cwd>/tmp）。"""
+    for base in (Path(tempfile.gettempdir()), Path.cwd() / "tmp"):
+        try:
+            base.mkdir(parents=True, exist_ok=True)
+            fd, name = tempfile.mkstemp(prefix="wdr-", suffix=".docx", dir=str(base))
+            os.close(fd)
+            Path(name).unlink(missing_ok=True)
+            return Path(name)
+        except OSError:
+            continue
+    raise GovReportError("找不到可写的临时目录，无法处理 .doc 模板/输出。")
+
+
 def render_gov_report(
     template_path,
     content,
@@ -660,7 +685,7 @@ def render_gov_report(
     ----------
     template_path : 模板 docx（含 {{...}} 占位符）
     content : dict 或 JSON 文件路径/JSON 文本
-    output_path : 输出 docx 路径；省略时写到 ``<cwd>/output/生产管控日报-<date>.docx``
+    output_path : 输出 .doc / .docx 路径；省略时写到 ``<cwd>/output/生产管控日报-<date>.doc``
     date : CLI 指定的报告日期（覆盖 content.date）
 
     Returns
@@ -672,8 +697,19 @@ def render_gov_report(
     template_path = Path(template_path)
     if not template_path.exists():
         raise GovReportError(f"模板不存在：{template_path}")
-    if not template_path.suffix.lower() == ".docx":
-        raise GovReportError(f"模板必须是 .docx（.doc 请先转换）：{template_path}")
+    suffix = template_path.suffix.lower()
+    if suffix not in (".doc", ".docx"):
+        raise GovReportError(f"模板必须是 .doc 或 .docx：{template_path}")
+
+    # .doc 模板先用 WPS/Word 转成临时 .docx，再交给 python-docx
+    render_template = template_path
+    if suffix == ".doc":
+        render_template = _temp_docx_path()
+        _defer_delete(render_template)
+        try:
+            convert_document(template_path, render_template, "docx")
+        except DocConvertError as exc:
+            raise GovReportError(f"模板 .doc 转换失败：{exc}") from exc
 
     if isinstance(content, (str, Path)):
         raw = Path(content)
@@ -731,7 +767,7 @@ def render_gov_report(
         raise GovReportError("缺少报告日期：请在 content.date 或 --date 提供 YYYY-MM-DD")
 
     # ---- 模板 token 清单（用于 section_coverage）----
-    doc = Document(str(template_path))
+    doc = Document(str(render_template))
     template_tokens = _scan_template_tokens(doc)
 
     # ---- 解析 content ----
@@ -801,17 +837,32 @@ def render_gov_report(
 
     # ---- 输出 ----
     if output_path is None:
-        output_path = Path.cwd() / "output" / f"生产管控日报-{date_obj.isoformat()}.docx"
+        output_path = Path.cwd() / "output" / f"生产管控日报-{date_obj.isoformat()}.doc"
     output_path = Path(output_path)
+    out_suffix = output_path.suffix.lower().lstrip(".")
+    if out_suffix not in ("doc", "docx"):
+        raise GovReportError(f"输出格式只支持 .doc 或 .docx：{output_path}")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(output_path))
-    output_abs = output_path.resolve()
+
+    # .doc 输出：先写临时 .docx，自检后再用 WPS/Word 转成 .doc
+    render_output = output_path
+    if out_suffix == "doc":
+        render_output = _temp_docx_path()
+        _defer_delete(render_output)
+    doc.save(str(render_output))
 
     # ---- 自检：重新打开、检查残留占位符 ----
     try:
-        chk = Document(str(output_path))
+        chk = Document(str(render_output))
     except Exception as exc:  # pragma: no cover
-        raise GovReportError(f"输出 docx 无法重新打开：{exc}") from exc
+        raise GovReportError(f"输出 Word 无法重新打开：{exc}") from exc
+
+    if out_suffix == "doc":
+        try:
+            convert_document(render_output, output_path, "doc")
+        except DocConvertError as exc:
+            raise GovReportError(f"日报 .doc 输出转换失败：{exc}") from exc
+    output_abs = output_path.resolve()
     leftovers: list[str] = []
     for p in chk.element.body.iter(qn("w:p")):
         txt = _para_text(p)

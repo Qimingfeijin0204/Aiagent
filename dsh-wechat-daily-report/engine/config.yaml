@@ -13,9 +13,9 @@ wechat:
   wechat_exe: ''
   replica_timeout: 120
 report:
-  template: examples/sample-template.md
-  output: output/日报-{date}.md
-  title: 工作日报
+  template: examples/生产管控日报.template.doc
+  output: output/生产管控日报-{date}.doc
+  title: 生产管控日报
   variables: {}
 llm:
   enabled: false

@@ -629,20 +629,20 @@ def _build_gov(args, cfg, date_str: str | None, content: str, template: str,
                output: str) -> dict[str, Any]:
     if not template:
         raise EngineError(
-            "USAGE", "gov 模式需要 --template <生产管控日报 .docx 模板>",
-            "示例：build --mode gov --date 2026-11-10 --template examples/生产管控日报.template.docx "
-            "--content content.json --output output/日报.docx", EXIT_USAGE,
+            "USAGE", "gov 模式需要 --template <生产管控日报 .doc / .docx 模板>",
+            "示例：build --mode gov --date 2026-11-10 --template examples/生产管控日报.template.doc "
+            "--content content.json --output output/日报.doc", EXIT_USAGE,
         )
     if not content:
         raise EngineError(
             "USAGE", "gov 模式需要 --content <日报内容 JSON>",
             "内容 JSON 的 schema 见 docs/gov-template-format.md", EXIT_USAGE,
         )
-    if Path(template).suffix.lower() != ".docx":
+    if Path(template).suffix.lower() not in (".doc", ".docx"):
         raise EngineError(
             "USAGE",
-            f"生产管控日报模板必须是 .docx（当前是 {Path(template).suffix or '无后缀'}）：{template}",
-            "用 Word 另存为 .docx，或使用 examples/生产管控日报.template.docx", EXIT_USAGE,
+            f"生产管控日报模板必须是 .doc 或 .docx（当前是 {Path(template).suffix or '无后缀'}）：{template}",
+            "用 WPS/Word 另存为 .doc 或 .docx，或使用 examples/生产管控日报.template.doc", EXIT_USAGE,
         )
 
     cmd = [

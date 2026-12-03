@@ -11,8 +11,8 @@
         engineModule: wdr
         # 数据源：留空=引擎默认（replica，读本机微信库）；mock=假数据（冒烟用）
         source: ''
-        # 日报模板（.docx）：由用户提供；留空时引擎会找 <engineDir>\examples\生产管控日报.template.docx
-        templatePath: 'D:\ai-coding-projects\Deep\wechat-daily-report\examples\生产管控日报.template.docx'
+        # 日报模板（.doc / .docx）：由用户提供；留空时引擎会找 <engineDir>\examples\生产管控日报.template.doc
+        templatePath: 'D:\ai-coding-projects\Deep\wechat-daily-report\examples\生产管控日报.template.doc'
         outputDir: 'D:\ai-coding-projects\Deep\wechat-daily-report\output'
         dataDir: ''
         contentDir: ''

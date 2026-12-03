@@ -5,7 +5,7 @@
  * 并在主区域渲染同一套面板（main / key=wechat-daily-report）：
  *   - 环境自检（Python / 依赖 / 微信 / 引擎模板 / 日报模板）；
  *   - 群列表刷新、筛选、多选；
- *   - 报告日期、日报模板（可上传 .docx）、输出目录、参考日报来源；
+ *   - 报告日期、日报模板（可上传 .doc / .docx）、输出目录、参考日报来源；
  *   - 生成日报 / 仅采集消息 / 保存为默认配置；
  *   - 结果路径、消息条数、使用模型、警告与错误展示。
  *
@@ -355,9 +355,10 @@ window.__ModuleLoader__.load({
         setResult(null)
         try {
           if (selected.length === 0) throw new Error('请先在「微信群」里选择至少一个群，或点「刷新群列表」加载群。')
-          if (templatePath.trim() === '') throw new Error('请先选择或填写日报模板（.docx）。')
+          if (templatePath.trim() === '') throw new Error('请先选择或填写日报模板（.doc / .docx）。')
+          if (!/\.docx?$/i.test(templatePath.trim())) throw new Error('日报模板必须是 .doc 或 .docx 文件，请用「上传模板」选择。')
           const payload = { date, groups: selected, template: templatePath.trim(), referenceSource }
-          if (outputDir.trim() !== '') payload.output = joinPath(outputDir.trim(), `生产管控日报-${date}.docx`)
+          if (outputDir.trim() !== '') payload.output = joinPath(outputDir.trim(), `生产管控日报-${date}.doc`)
           const value = await callApi('generate', payload)
           if (mounted.current) setResult({ kind: 'generate', ...value })
         } catch (generateError) {
@@ -392,8 +393,8 @@ window.__ModuleLoader__.load({
         const file = event?.target?.files?.[0]
         if (event?.target) event.target.value = ''
         if (!file) return
-        if (!/\.docx$/i.test(file.name)) {
-          setError('请选择 .docx 格式的日报模板。')
+        if (!/\.docx?$/i.test(file.name)) {
+          setError('请选择 .doc 或 .docx 格式的日报模板。')
           return
         }
         if (file.size > 10 * 1024 * 1024) {
@@ -531,7 +532,7 @@ window.__ModuleLoader__.load({
           : null,
 
         // 参数与模板
-        h(Card, { title: '日报设置', hint: '模板由你提供，支持上传 .docx 或直接填写本机路径。' },
+        h(Card, { title: '日报设置', hint: '模板由你提供，支持上传 .doc / .docx 或直接填写本机路径。' },
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 12 } },
             h(Field, { label: '报告日期' },
               h('input', {
@@ -560,16 +561,16 @@ window.__ModuleLoader__.load({
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' } },
             h('div', { style: { flex: '1 1 420px', minWidth: 0 } },
               h(Field, {
-                label: '日报模板（.docx）',
+                label: '日报模板（.doc / .docx）',
                 wide: true,
                 hint: config?.resolvedTemplatePath
                   ? `当前生效：${config.resolvedTemplatePath}`
-                  : '还没有默认模板：上传一个，或填写本机 .docx 的完整路径。',
+                  : '还没有默认模板：上传一个，或填写本机 .doc / .docx 的完整路径。',
               },
               h('input', {
                 type: 'text',
                 value: templatePath,
-                placeholder: 'D:\\...\\生产管控日报.template.docx',
+                placeholder: 'D:\\...\\生产管控日报.template.doc',
                 onChange: (event) => setTemplatePath(event.target.value),
                 style: monoInputStyle,
               }))),
@@ -577,7 +578,7 @@ window.__ModuleLoader__.load({
               busy === 'template' ? '上传中…' : '上传模板'),
             h('input', {
               type: 'file',
-              accept: '.docx',
+              accept: '.doc,.docx',
               ref: fileInput,
               onChange: onPickTemplate,
               style: { display: 'none' },

@@ -20,11 +20,11 @@ wechat:
   replica_timeout: 120
 
 report:
-  # 日报模板：.md / .docx / .txt 均可（.docx 支持按标题段落填充）
-  template: examples/sample-template.md
-  # 输出路径，支持 {date} 与 {title}
-  output: output/日报-{date}.md
-  title: 工作日报
+  # 日报模板：默认 .doc（插件面板上传的模板支持 .doc / .docx）
+  template: examples/生产管控日报.template.doc
+  # 输出路径，支持 {date} 与 {title}；默认生成 .doc
+  output: output/生产管控日报-{date}.doc
+  title: 生产管控日报
   # 模板里用 {{var:key}} 取的自定义变量
   variables:
     author: ""

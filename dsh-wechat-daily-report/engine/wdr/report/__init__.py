@@ -80,7 +80,7 @@ def _check_template(path: Path) -> None:
 
 
 def analyze_template(path: str | Path) -> dict:
-    """解析模板结构，供 CLI ``analyze-template`` 展示。
+    """解析模板结构，供 CLI ``analyze-template`` 与 doctor 展示。
 
     返回::
 
@@ -90,9 +90,36 @@ def analyze_template(path: str | Path) -> dict:
           "placeholders": ["date", "groups", ...],
           "preview": "模板前 400 字",
         }
+
+    ``.doc`` 模板会先用 WPS/Word 转成临时 .docx 再解析。
     """
+    import os
+    import tempfile
+
     target = Path(path)
     _check_template(target)
+    if target.suffix.lower() == ".doc":
+        from wdr.report.doc_convert import DocConvertError, convert_document
+
+        temp = None
+        for base in (Path(tempfile.gettempdir()), Path.cwd() / "tmp"):
+            try:
+                base.mkdir(parents=True, exist_ok=True)
+                fd, name = tempfile.mkstemp(prefix="wdr-analyze-", suffix=".docx", dir=str(base))
+                os.close(fd)
+                temp = Path(name)
+                break
+            except OSError:
+                continue
+        if temp is None:
+            raise ReportError("找不到可写的临时目录，无法解析 .doc 模板。")
+        try:
+            convert_document(target, temp, "docx")
+            return DocxRenderer().analyze(temp)
+        except DocConvertError as exc:
+            raise ReportError(f".doc 模板解析失败：{exc}") from exc
+        finally:
+            temp.unlink(missing_ok=True)
     return get_renderer(target).analyze(target)
 
 

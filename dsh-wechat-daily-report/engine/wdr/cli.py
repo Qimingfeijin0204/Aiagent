@@ -117,17 +117,17 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser(
         "gov-build",
         parents=[common],
-        help="按《生产管控日报》模板渲染 Word（content JSON → docx）",
+        help="按《生产管控日报》模板渲染 Word（content JSON → .doc / .docx）",
         description="《生产管控日报》渲染：python -m wdr gov-build --date 2026-11-10 "
-        "--template 模板.docx --content 内容.json --output 输出.docx --json",
+        "--template 模板.doc --content 内容.json --output 输出.doc --json",
     )
     s.add_argument("--date", default=None, help="报告日期：YYYY-MM-DD / today / yesterday（覆盖 content.date）")
-    s.add_argument("--template", required=True, help="占位符模板 docx 路径")
+    s.add_argument("--template", required=True, help="占位符模板 .doc / .docx 路径")
     s.add_argument("--content", required=True, help="日报内容 JSON 路径")
     s.add_argument(
         "--output",
         default=None,
-        help="输出 docx 路径（省略时写 <cwd>/output/生产管控日报-<date>.docx）",
+        help="输出 .doc / .docx 路径（省略时写 <cwd>/output/生产管控日报-<date>.doc）",
     )
     s.add_argument("--json", action="store_true", help="stdout 只输出一个 JSON")
 
