@@ -1,0 +1,32 @@
+# WDR 微信日报机器人配置
+# 由 `wdr init` 生成；相对路径以本文件所在目录为基准。
+# groups：要收集的微信群显示名（先跑 `wdr groups` 看群列表）。
+# llm：默认关闭；打开后需设置环境变量（默认 DEEPSEEK_API_KEY）。
+wechat:
+  source: replica
+  groups:
+  - 示例群A
+  - 示例群B
+  lookback_hours: 24
+  timezone: Asia/Shanghai
+  db_storage: ''
+  wechat_exe: ''
+  replica_timeout: 120
+report:
+  template: examples/sample-template.md
+  output: output/日报-{date}.md
+  title: 工作日报
+  variables: {}
+llm:
+  enabled: false
+  base_url: https://api.deepseek.com/v1
+  model: deepseek-chat
+  api_key_env: DEEPSEEK_API_KEY
+  temperature: 0.3
+  max_tokens: 2000
+schedule:
+  enabled: false
+  time: '18:30'
+  task_name: WDR微信日报
+  days: MON,TUE,WED,THU,FRI,SAT,SUN
+log_level: INFO

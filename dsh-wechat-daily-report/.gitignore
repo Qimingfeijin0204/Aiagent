@@ -1,0 +1,17 @@
+# Python engine runtime data
+engine/.venv/
+engine/data/
+engine/output/
+engine/logs/
+engine/tmp/
+engine/wechatauto_db/
+engine/wechatauto_logs/
+engine/*.log
+
+# Python bytecode
+**/__pycache__/
+*.pyc
+
+# Generated reports / local scratch
+output/
+data/

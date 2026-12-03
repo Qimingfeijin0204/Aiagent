@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "WeChat daily report",
+    "description": "Collects messages from chosen WeChat groups on this machine, summarizes them with the selected model, and renders a Word daily report from the user's own .docx template. The left sidebar panel refreshes groups, uploads templates, generates reports, and the plugin also exposes wechat_report_* agent tools.",
+    "detail": "docs/DETAIL.md"
+  }
+}

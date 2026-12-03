@@ -1,0 +1,35 @@
+# 「微信日报」bundle 的 Loader 补丁：插入 Host + Client 两个半边的唯一一行。
+# 所有路径/开关都可以在 config 里覆盖；面板「保存为默认配置」会通过 configEditor 写回 profile 层。
+- insert:
+    - id: wechat-daily-report
+      name: dsh-wechat-daily-report
+      config:
+        # WDR 引擎目录（包含 scripts/wdr_engine.py 与 .venv）
+        engineDir: 'D:\ai-coding-projects\Deep\wechat-daily-report'
+        pythonPath: 'D:\ai-coding-projects\Deep\wechat-daily-report\.venv\Scripts\python.exe'
+        engineScript: 'D:\ai-coding-projects\Deep\wechat-daily-report\scripts\wdr_engine.py'
+        engineModule: wdr
+        # 数据源：留空=引擎默认（replica，读本机微信库）；mock=假数据（冒烟用）
+        source: ''
+        # 日报模板（.docx）：由用户提供；留空时引擎会找 <engineDir>\examples\生产管控日报.template.docx
+        templatePath: 'D:\ai-coding-projects\Deep\wechat-daily-report\examples\生产管控日报.template.docx'
+        outputDir: 'D:\ai-coding-projects\Deep\wechat-daily-report\output'
+        dataDir: ''
+        contentDir: ''
+        buildMode: ''
+        # 参考日报：auto=早于 D 的 content-*.json 优先，否则 examples 官方样例
+        referenceSource: auto
+        referencePath: 'D:\ai-coding-projects\Deep\wechat-daily-report\examples\gov-content-2026-11-09.json'
+        # 默认采集群（7 个核心群）
+        groups:
+          - 省生场管控日报和中期预报
+          - 地市日报群
+          - 每日中期预报群
+          - 生产作业表
+          - 日报报送群
+          - 生产管控室
+          - 生产管控现场部署群
+        schedule:
+          enabled: false
+          time: '08:30'
+        timeoutMs: 300000

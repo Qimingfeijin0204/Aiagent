@@ -1,0 +1,7 @@
+# 微信消息读取：wechatauto-replica（微信 4.x 本地 SQLCipher 库解密读取）
+wechatauto-replica>=1.2.10
+# 日报文档读写
+python-docx>=1.1.0
+openpyxl>=3.1.0
+# 配置文件
+PyYAML>=6.0

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "微信日报",
+    "description": "从本机指定的微信群收集消息，用大模型提炼要点，再按用户提供的 Word 模板生成日报；左侧栏面板可刷新群列表、上传模板、生成并保存日报，同时向 Agent 提供 wechat_report_* 工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}

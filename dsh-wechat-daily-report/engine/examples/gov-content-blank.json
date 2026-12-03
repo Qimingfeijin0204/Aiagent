@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-10",
+  "title": "生产管控日报",
+  "department": "设备管理部",
+  "operation": {
+    "substation": {"run": [], "abnormal": []},
+    "dc": {"run": [], "abnormal": []},
+    "transmission": {"run": [], "abnormal": []},
+    "distribution": {"run": [], "abnormal": []},
+    "hydro": {"run": [], "abnormal": []}
+  },
+  "risk": {
+    "production_site": [],
+    "maintenance_level2": [],
+    "switching_level2": [],
+    "infrastructure_site": []
+  },
+  "weather": {
+    "general": [],
+    "icing": []
+  },
+  "major_event_protection": [],
+  "stats_table": {
+    "rows": []
+  },
+  "detail_table": {
+    "title": "",
+    "rows": []
+  },
+  "meta": {
+    "note": "空白骨架：所有栏目都在、值为空。渲染时缺省栏目用默认（1.运行情况→「正常。」，2.前期重要异常跟踪/检修Ⅱ级/倒闸操作/覆冰→「无。」），统计表只有表头，明细表只有表头。"
+  }
+}

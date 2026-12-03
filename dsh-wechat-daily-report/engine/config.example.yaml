@@ -1,0 +1,51 @@
+# WDR 微信日报机器人配置示例
+# 复制为 config.yaml 后修改；相对路径以本文件所在目录（项目根目录）为基准。
+# 首次使用建议顺序：wdr doctor → wdr groups → 填 wechat.groups → wdr run
+
+wechat:
+  # 消息源：replica=真实微信（本地库解密读取）；mock=内置假数据；json=从采集文件读
+  source: replica
+  # 要收集的微信群显示名（与微信会话列表里看到的名字一致；可写多个）
+  groups:
+    - 示例群A
+    - 示例群B
+  # 额外按小时回看的窗口（当前默认按“当天 00:00 至现在”采集，此项预留）
+  lookback_hours: 24
+  timezone: Asia/Shanghai
+  # 微信 db_storage 目录；留空自动探测（本机为 D:\weixin\xwechat_files\<wxid>_<hash>\db_storage）
+  db_storage: ""
+  # 微信主程序路径；留空自动探测
+  wechat_exe: ""
+  # 单群读库超时（秒）
+  replica_timeout: 120
+
+report:
+  # 日报模板：.md / .docx / .txt 均可（.docx 支持按标题段落填充）
+  template: examples/sample-template.md
+  # 输出路径，支持 {date} 与 {title}
+  output: output/日报-{date}.md
+  title: 工作日报
+  # 模板里用 {{var:key}} 取的自定义变量
+  variables:
+    author: ""
+    department: ""
+
+llm:
+  # 占位配置：默认关闭，不联网；打开后调用 OpenAI 兼容接口润色摘要
+  enabled: false
+  base_url: https://api.deepseek.com/v1
+  model: deepseek-chat
+  # API Key 从环境变量读取，不写进配置文件
+  api_key_env: DEEPSEEK_API_KEY
+  temperature: 0.3
+  max_tokens: 2000
+
+schedule:
+  # 定时任务（wdr schedule install 使用）
+  enabled: true
+  time: "18:30"
+  task_name: WDR微信日报
+  # 每周哪几天：MON,TUE,WED,THU,FRI,SAT,SUN
+  days: MON,TUE,WED,THU,FRI,SAT,SUN
+
+log_level: INFO
