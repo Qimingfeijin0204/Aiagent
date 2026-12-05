@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "title": "每日日报（微信群收集）",
+    "description": "从选定的微信群收集信息，整理成生产管控日报并写入你指定的目录。",
+    "detail": "docs/DETAIL.md"
+  },
+  "navLabel": "日报助手",
+  "panelTitle": "微信群信息 · 生产管控日报"
+}

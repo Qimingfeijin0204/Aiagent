@@ -1,0 +1,14 @@
+# dsh-daily-report bundle patch: mounts the daily-report panel into the host
+# composition of a dsh profile.
+#
+# Install from the bundle directory:
+#   dsh plugin --profile <name> add <absolute path of this directory>
+# The plugin registers its web routes under /plugins/dsh-daily-report/ and one
+# client entry that appears in the left sidebar.
+#
+# Settings are stored under %USERPROFILE%\.dsh\dsh-daily-report\ and can be
+# edited either from the panel or by hand (config.json).
+- insert:
+    - id: daily-report
+      # Node-resolvable package name — must stay in sync with package.json name.
+      name: 'dsh-daily-report'

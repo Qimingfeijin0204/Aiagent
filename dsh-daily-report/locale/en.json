@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "title": "Daily report (WeChat groups)",
+    "description": "Collect messages from selected WeChat groups, build the production-control daily report, and write it to a folder you choose.",
+    "detail": "docs/DETAIL.md"
+  },
+  "navLabel": "Daily report",
+  "panelTitle": "WeChat groups · Daily report"
+}
