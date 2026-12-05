@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "生产管控日报数据",
+  "type": "object",
+  "required": [
+    "issue_dept",
+    "date",
+    "substation_status",
+    "substation_tracking",
+    "dc_status",
+    "dc_tracking",
+    "transmission_status",
+    "transmission_tracking",
+    "distribution_status",
+    "distribution_tracking",
+    "hydro_status",
+    "hydro_tracking",
+    "work_overview",
+    "work_site_matrix",
+    "level2_work_text",
+    "switching_work_text",
+    "construction_overview",
+    "weather_text",
+    "activity_text_yesterday",
+    "activity_text_today",
+    "detail_date",
+    "detail_items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "issue_dept": { "type": "string", "description": "版头发文部门，如 设备管理部" },
+    "date": { "type": "string", "description": "版头日期，如 2026年12月5日" },
+    "substation_status": { "type": "string", "description": "（一）变电设备运行情况 - 1.运行情况" },
+    "substation_tracking": { "type": "string", "description": "（一）变电设备运行情况 - 2.前期重要异常跟踪" },
+    "dc_status": { "type": "string", "description": "（二）直流设备运行情况 - 1.运行情况" },
+    "dc_tracking": { "type": "string", "description": "（二）直流设备运行情况 - 2.前期重要异常跟踪" },
+    "transmission_status": { "type": "string", "description": "（三）输电设备运行情况 - 1.运行情况" },
+    "transmission_tracking": { "type": "string", "description": "（三）输电设备运行情况 - 2.前期重要异常跟踪" },
+    "distribution_status": { "type": "string", "description": "（四）配网运行情况 - 1.运行情况，支持多段（\\n 分段）" },
+    "distribution_tracking": { "type": "string", "description": "（四）配网运行情况 - 2.前期重要异常跟踪" },
+    "hydro_status": { "type": "string", "description": "（五）水电运行情况 - 1.运行情况" },
+    "hydro_tracking": { "type": "string", "description": "（五）水电运行情况 - 2.前期重要异常跟踪" },
+    "work_overview": { "type": "string", "description": "（一）生产作业现场综述段落" },
+    "work_site_matrix": {
+      "type": "array",
+      "description": "作业现场统计矩阵；小计列、小计行、合计行由渲染器自动求和",
+      "items": {
+        "type": "object",
+        "required": ["unit", "cells"],
+        "additionalProperties": false,
+        "properties": {
+          "unit": { "type": "string", "description": "单位名称，如 哈尔滨" },
+          "cells": {
+            "type": "array",
+            "description": "18 个电压等级/作业类型列的作业处数，顺序见 spec 中的列表；0 表示无",
+            "minItems": 18,
+            "maxItems": 18,
+            "items": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "level2_work_text": { "type": "string", "description": "1.检修Ⅱ级风险作业现场" },
+    "switching_work_text": { "type": "string", "description": "2.倒闸操作Ⅱ级及以上风险作业现场" },
+    "construction_overview": { "type": "string", "description": "（二）基建作业现场段落" },
+    "weather_text": { "type": "string", "description": "三、天气情况段落" },
+    "activity_text_yesterday": { "type": "string", "description": "四、重大活动保电 - 前一日" },
+    "activity_text_today": { "type": "string", "description": "四、重大活动保电 - 当日" },
+    "detail_date": { "type": "string", "description": "附件标题日期，如 12月5日（标题固定为“{detail_date}检修作业现场明细表”）" },
+    "detail_items": {
+      "type": "array",
+      "description": "检修作业现场明细表数据行，按数组顺序输出",
+      "items": {
+        "type": "object",
+        "required": ["unit", "specialty", "work_type", "voltage", "location", "content", "start_time", "end_time", "risk_level", "personnel"],
+        "additionalProperties": false,
+        "properties": {
+          "no": { "type": "integer", "description": "序号；缺省时渲染器自动按 1,2,3… 生成" },
+          "unit": { "type": "string", "description": "主管单位" },
+          "specialty": { "type": "string", "description": "专业分类（配电/变电/输电/水电）" },
+          "work_type": { "type": "string", "description": "生产作业类型（配农网工程/技改项目/大修项目/例行检修/消缺/业扩工程/迁改工程/带电作业/发电检修改造/基建项目 等）" },
+          "voltage": { "type": "string", "description": "电压等级，如 10kV（20kV）、220kV" },
+          "location": { "type": "string", "description": "作业地点" },
+          "content": { "type": "string", "description": "作业内容，支持多段（\\n 分段）" },
+          "start_time": { "type": "string", "description": "计划开工时间，如 2026-12-05 09:00:00" },
+          "end_time": { "type": "string", "description": "计划竣工时间，如 2026-12-05 17:00:00" },
+          "risk_level": { "type": "string", "description": "风险等级（Ⅰ级/Ⅱ级/Ⅲ级/四级/五级）" },
+          "personnel": { "type": "integer", "minimum": 0, "description": "现场作业人数" }
+        }
+      }
+    }
+  }
+}
